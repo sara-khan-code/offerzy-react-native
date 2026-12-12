@@ -1,0 +1,48 @@
+ext.OfferzyReactNative = [
+  minSdkVersion: 24,
+  compileSdkVersion: 36
+]
+
+ext.getExtOrDefault = { prop ->
+  if (rootProject.ext.has(prop)) {
+    return rootProject.ext.get(prop)
+  }
+
+  return OfferzyReactNative[prop]
+}
+
+apply plugin: "com.android.library"
+
+if (project.extensions.findByName("kotlin") == null) {
+  apply plugin: "kotlin-android"
+}
+
+apply plugin: "com.facebook.react"
+
+// Offerzy's Android SDK is published at https://cdn.offerzy.io/maven, not on Maven Central: added to
+// every project here so the app needs no change. An app whose settings.gradle refuses project
+// repositories (FAIL_ON_PROJECT_REPOS) adds this block to its own settings instead.
+rootProject.allprojects {
+  repositories {
+    maven {
+      url "https://cdn.offerzy.io/maven"
+      content { includeGroup "io.offerzy" }
+    }
+  }
+}
+
+android {
+  namespace "io.offerzy.reactnative"
+
+  compileSdkVersion getExtOrDefault("compileSdkVersion")
+
+  defaultConfig {
+    minSdkVersion getExtOrDefault("minSdkVersion")
+  }
+}
+
+dependencies {
+  implementation "com.facebook.react:react-android"
+  // The Offerzy Android SDK this package wraps.
+  implementation "io.offerzy:offerwall:0.1.1"
+}
