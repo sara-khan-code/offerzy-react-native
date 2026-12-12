@@ -21,6 +21,19 @@ export const VERSION = '0.1.2';
 const MISSING_MODULE =
   "Offerzy's native module is missing. Rebuild and relaunch the app after installing the package. On iOS run pod install first. For Expo use a development build. Check that React Native's new architecture is enabled.";
 
+/**
+ * The native module, if it's the TurboModule this package needs. On React Native 0.80 and 0.81 with the
+ * new architecture off, Android registers it on the old bridge instead: `TurboModuleRegistry.get` then
+ * hands back that copy, which has the methods but no `onEvent` (codegen events exist only on
+ * TurboModules). Treated as missing, so the app starts and `show` says why.
+ */
+export function usableNative(native: Spec | null | undefined): Spec | null {
+  return native &&
+    typeof (native as { onEvent?: unknown }).onEvent === 'function'
+    ? native
+    : null;
+}
+
 /** Only the options that hold something: the native SDKs skip empty ones too. */
 function clean(options: ShowOptions) {
   const keys = ['offerId', 'sub1', 'sub2', 'sub3', 'sub4', 'sub5'] as const;

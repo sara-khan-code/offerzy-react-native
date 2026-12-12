@@ -1,5 +1,5 @@
 import Native from './NativeOfferzyModule';
-import { createOfferzy } from './offerzy';
+import { createOfferzy, usableNative } from './offerzy';
 
 export type {
   OfferzyError,
@@ -21,6 +21,6 @@ export type { OfferzyLogLevel, ShowOptions } from './offerzy';
  *
  * Users are credited by Offerzy's postbacks to your server, never from the app.
  */
-export const Offerzy = createOfferzy(Native ?? null);
+export const Offerzy = createOfferzy(usableNative(Native));
 
 export default Offerzy;

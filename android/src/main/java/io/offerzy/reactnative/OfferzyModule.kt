@@ -90,16 +90,23 @@ class OfferzyModule(reactContext: ReactApplicationContext) : NativeOfferzyModule
   override fun nativeVersion(): String = Offerzy.VERSION
 
   override fun invalidate() {
-    // The app is reloading or closing: a new module will listen in its place.
-    Offerzy.setListener(null)
+    // The app is reloading or closing. Only this module's own listener goes: after a reload the new
+    // module may have set its listener already, and it must keep it.
+    Offerzy.removeListener(listener)
     super.invalidate()
   }
 
   private fun emit(type: String, fill: com.facebook.react.bridge.WritableMap.() -> Unit = {}) {
-    emitOnEvent(Arguments.createMap().apply {
+    val event = Arguments.createMap().apply {
       putString("type", type)
       fill()
-    })
+    }
+    try {
+      emitOnEvent(event)
+    } catch (e: RuntimeException) {
+      // Events need the new architecture: on the old bridge there's nothing to deliver them to.
+      android.util.Log.w("Offerzy", "An event couldn't reach JavaScript: ${e.message}")
+    }
   }
 
   private fun ReadableMap.text(key: String): String? = if (hasKey(key) && !isNull(key)) getString(key)?.takeIf { it.isNotEmpty() } else null

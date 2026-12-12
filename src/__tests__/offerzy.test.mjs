@@ -1,7 +1,7 @@
 // The API over the native module, or over nothing (an app on the old architecture). `node --test`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createOfferzy } from '../offerzy.ts';
+import { createOfferzy, usableNative } from '../offerzy.ts';
 
 function fakeNative() {
   const calls = [];
@@ -72,6 +72,28 @@ test('a missing module gives rebuild instructions without guessing the architect
     assert.match(errors[0].message, /development build/);
     assert.match(errors[0].message, /new architecture/);
     assert.equal(logged.length, 1, 'warned once, not on every call');
+  } finally {
+    console.error = quiet;
+  }
+});
+
+test("the old bridge's copy of the module (no onEvent) counts as missing, and the app still starts", async () => {
+  // What TurboModuleRegistry.get returns on Android with React Native 0.80/0.81 and the new architecture off.
+  const bridge = { configure() {}, setUser() {}, show: async () => true, close() {}, isShowing: () => false, setLogLevel() {}, nativeVersion: () => '0.1.3' };
+  assert.equal(usableNative(bridge), null);
+  assert.equal(usableNative(undefined), null);
+  assert.equal(usableNative(null), null);
+  const { native } = fakeNative();
+  assert.equal(usableNative(native), native);
+
+  const quiet = console.error;
+  console.error = () => {};
+  try {
+    const offerzy = createOfferzy(usableNative(bridge));
+    const errors = [];
+    offerzy.addListener('error', (error) => errors.push(error.code));
+    assert.equal(await offerzy.show(), false);
+    assert.deepEqual(errors, ['INTERNAL']);
   } finally {
     console.error = quiet;
   }
