@@ -62,8 +62,8 @@ test('an event that does not exist is refused', () => {
   assert.throws(() => createEvents().add('rewarded', () => {}), /no 'rewarded' event/);
 });
 
-test('Offerzy.version is the package version', () => {
+test('VERSION is the package version', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
-  const source = readFileSync(new URL('../index.tsx', import.meta.url), 'utf8');
-  assert.equal(source.match(/version: '([^']+)'/)?.[1], pkg.version);
+  const source = readFileSync(new URL('../offerzy.ts', import.meta.url), 'utf8');
+  assert.equal(source.match(/VERSION = '([^']+)'/)?.[1], pkg.version);
 });

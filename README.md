@@ -5,7 +5,8 @@ offerwall full screen with Offerzy's own [Android](https://documentation.offerzy
 and [iOS](https://documentation.offerzy.io/sdk/ios) SDKs underneath. Your
 placement key and your server's postbacks work exactly as they do on the web.
 
-- React Native 0.80 or newer (tested on 0.88), new architecture (the only one since 0.82)
+- React Native 0.80 or newer (tested on 0.88), new architecture (the only one since 0.82). On the
+  old architecture the app still starts, but `show()` resolves `false` with an `INTERNAL` error
 - Android 7.0 (API 24) and iOS 15.1 or newer, as React Native itself
 - Expo: works in a [development build](https://docs.expo.dev/develop/development-builds/introduction/), not in Expo Go
 
@@ -19,7 +20,10 @@ cd ios && pod install
 ```
 
 Android needs nothing more: the package adds Offerzy's Maven repository
-(`https://cdn.offerzy.io/maven`) to your project itself.
+(`https://cdn.offerzy.io/maven`) to your project itself. If the build fails
+with "Could not find io.offerzy:offerwall", your `android/settings.gradle`
+manages repositories (`PREFER_SETTINGS` or `FAIL_ON_PROJECT_REPOS`): add that
+repository to its `dependencyResolutionManagement` block.
 
 ## Use
 
@@ -42,10 +46,15 @@ Offerzy.setUser(null);
 Optional, to keep your app up to date:
 
 ```ts
-const subscription = Offerzy.addListener('closed', refreshBalance);
-Offerzy.addListener('reward', (reward) => toast(`+${reward.amount} ${reward.currency}`));
-Offerzy.addListener('error', (error) => console.warn(error.code, error.message));
-// later: subscription.remove()
+useEffect(() => {
+  const subscriptions = [
+    Offerzy.addListener('closed', refreshBalance),
+    Offerzy.addListener('reward', (reward) => toast(`+${reward.amount} ${reward.currency}`)),
+    Offerzy.addListener('error', (error) => console.warn(error.code, error.message)),
+  ];
+  // Remove them all, or each visit to the screen adds more.
+  return () => subscriptions.forEach((subscription) => subscription.remove());
+}, []);
 ```
 
 **Credit users from your postback, never from `reward`.** It's a notice for
@@ -76,8 +85,8 @@ event, not from a `setTimeout`.
 
 | Platform | Native SDK |
 |---|---|
-| Android | `io.offerzy:offerwall:0.1.1`, from `https://cdn.offerzy.io/maven` |
-| iOS | Offerzy iOS SDK 0.1.0 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this pod, with its privacy manifest |
+| Android | `io.offerzy:offerwall:0.1.2`, from `https://cdn.offerzy.io/maven` |
+| iOS | Offerzy iOS SDK 0.1.2 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this pod, with its privacy manifest |
 
 Don't add the native iOS SDK to the same app as well: this package already
 contains it.
@@ -88,7 +97,7 @@ contains it.
 yarn                     # install
 yarn typecheck && yarn lint && yarn test
 yarn example ios         # or: yarn example android
-scripts/vendor-ios-sdk.sh 0.1.0   # take a newer iOS SDK
+scripts/vendor-ios-sdk.sh 0.1.2   # take a newer iOS SDK
 ```
 
 The example app runs a self-test when a helper on this computer (port 8765)

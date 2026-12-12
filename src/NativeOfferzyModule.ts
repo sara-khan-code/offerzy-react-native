@@ -41,4 +41,5 @@ export interface Spec extends TurboModule {
   readonly onEvent: CodegenTypes.EventEmitter<NativeWallEvent>;
 }
 
-export default TurboModuleRegistry.getEnforcing<Spec>('OfferzyModule');
+// `get`, not `getEnforcing`: an app on the old architecture has no TurboModules, and must still start.
+export default TurboModuleRegistry.get<Spec>('OfferzyModule');

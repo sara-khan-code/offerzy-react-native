@@ -349,13 +349,19 @@ final class OfferzyViewController: UIViewController {
 
     // MARK: Being shown, and closed
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // Now, not once the slide-in ends: the wall is already loading, and whatever it says
+        // (an unknown key, say) must reach the app after offerzyDidOpen, never before.
+        if Sdk.shared.isCurrent(session) { Sdk.shared.opened(session) }
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         guard Sdk.shared.isCurrent(session) else {
             // Closed before it was even on screen.
             return dismissSelf()
         }
-        Sdk.shared.opened(session)
         updateVisible()
     }
 

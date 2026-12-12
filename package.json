@@ -1,6 +1,6 @@
 {
   "name": "@offerzy/react-native",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Offerzy offerwall for React Native apps: opens the hosted offerwall with Offerzy's Android and iOS SDKs",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
@@ -37,7 +37,7 @@
     "typecheck": "tsc",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "vendor:ios": "scripts/vendor-ios-sdk.sh",
-    "test": "node --test src/__tests__/*.test.mjs"
+    "test": "node --import ./src/__tests__/resolve-ts.mjs --test src/__tests__/*.test.mjs"
   },
   "keywords": [
     "react-native",
