@@ -19,31 +19,56 @@ npm install @offerzy/react-native
 cd ios && pod install
 ```
 
-Android needs nothing more: the package adds Offerzy's Maven repository
-(`https://cdn.offerzy.io/maven`) to your project itself. If the build fails
-with "Could not find io.offerzy:offerwall", your `android/settings.gradle`
-manages repositories (`PREFER_SETTINGS` or `FAIL_ON_PROJECT_REPOS`): add that
-repository to its `dependencyResolutionManagement` block.
+Rebuild and relaunch the native app after installation. On iOS install Pods first.
+With Expo use a development build. If the native module is missing, check
+the build and that React Native’s new architecture is enabled.
+
+Android projects using project repositories get the Offerzy repository automatically.
+If you manage repositories in settings, including `PREFER_SETTINGS` and
+`FAIL_ON_PROJECT_REPOS`, add this inside the existing
+`dependencyResolutionManagement.repositories` block in `android/settings.gradle`.
+
+```groovy
+maven {
+    url = uri("https://cdn.offerzy.io/maven")
+    content { includeGroup("io.offerzy") }
+}
+```
 
 ## Use
 
-```ts
+Create an Offerwall placement per platform. Copy each **Integrations → Public key**
+and keep private and API keys on your server. The placement must be **Live** to
+load offers. If you get `INVALID_KEY`, check its status first. During review,
+test delivery to a test account under **Postback → Send a test postback**.
+
+Call `Offerzy.setUser(null)` when the user signs out.
+
+```tsx
+import { useEffect } from 'react';
+import { Button, Platform } from 'react-native';
 import { Offerzy } from '@offerzy/react-native';
 
-// Once, at launch
-Offerzy.configure({ placementKey: 'your placement’s public key' });
+Offerzy.configure({
+  placementKey: Platform.OS === 'ios' ? 'YOUR_IOS_PUBLIC_KEY' : 'YOUR_ANDROID_PUBLIC_KEY',
+});
 
-// After the user signs in: your own id for them, the {user_id} in your postbacks
-Offerzy.setUser(account.id);
+// Render on the signed-in screen. Pass your server's user ID.
+export function RewardsButton({ userId }: { userId: string }) {
+  useEffect(() => {
+    const errors = Offerzy.addListener('error', (error) => {
+      console.warn(error.code, error.message);
+    });
+    return () => errors.remove();
+  }, []);
 
-// On a button
-await Offerzy.show();
+  useEffect(() => { Offerzy.setUser(userId); }, [userId]);
 
-// When they sign out
-Offerzy.setUser(null);
+  return <Button title="Earn rewards" onPress={() => Offerzy.show()} />;
+}
 ```
 
-Optional, to keep your app up to date:
+To handle rewards and close events, expand the listener setup above.
 
 ```ts
 useEffect(() => {
@@ -85,8 +110,8 @@ event, not from a `setTimeout`.
 
 | Platform | Native SDK |
 |---|---|
-| Android | `io.offerzy:offerwall:0.1.2`, from `https://cdn.offerzy.io/maven` |
-| iOS | Offerzy iOS SDK 0.1.2 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this pod, with its privacy manifest |
+| Android | `io.offerzy:offerwall:0.1.3`, from `https://cdn.offerzy.io/maven` |
+| iOS | Offerzy iOS SDK 0.1.3 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this pod, with its privacy manifest |
 
 Don't add the native iOS SDK to the same app as well: this package already
 contains it.
@@ -97,7 +122,7 @@ contains it.
 yarn                     # install
 yarn typecheck && yarn lint && yarn test
 yarn example ios         # or: yarn example android
-scripts/vendor-ios-sdk.sh 0.1.2   # take a newer iOS SDK
+scripts/vendor-ios-sdk.sh 0.1.3   # take a newer iOS SDK
 ```
 
 The example app runs a self-test when a helper on this computer (port 8765)

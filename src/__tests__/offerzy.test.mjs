@@ -48,7 +48,7 @@ test('calls reach the native module, and empty options stay behind', async () =>
   assert.deepEqual(heard, ['opened']);
 });
 
-test('without the new architecture the app still starts, and show says why nothing opens', async () => {
+test('a missing module gives rebuild instructions without guessing the architecture', async () => {
   const logged = [];
   const quiet = console.error;
   console.error = (message) => logged.push(message);
@@ -66,6 +66,10 @@ test('without the new architecture the app still starts, and show says why nothi
     assert.equal(errors.length, 1);
     assert.equal(errors[0].code, 'INTERNAL');
     assert.equal(errors[0].retryable, false);
+    assert.match(errors[0].message, /native module is missing/);
+    assert.match(errors[0].message, /rebuild/i);
+    assert.match(errors[0].message, /pod install/);
+    assert.match(errors[0].message, /development build/);
     assert.match(errors[0].message, /new architecture/);
     assert.equal(logged.length, 1, 'warned once, not on every call');
   } finally {

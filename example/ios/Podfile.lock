@@ -14,7 +14,7 @@ PODS:
   - hermes-engine (260318099.0.4):
     - hermes-engine/Pre-built (= 260318099.0.4)
   - hermes-engine/Pre-built (260318099.0.4)
-  - OfferzyReactNative (0.1.1):
+  - OfferzyReactNative (0.1.2):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety

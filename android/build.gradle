@@ -19,12 +19,10 @@ if (project.extensions.findByName("kotlin") == null) {
 
 apply plugin: "com.facebook.react"
 
-// Offerzy's Android SDK is published at https://cdn.offerzy.io/maven, not on Maven Central: added to
-// every project here so the app needs no change. An app whose settings.gradle refuses project
-// repositories (FAIL_ON_PROJECT_REPOS) adds this block to its own settings instead.
+// Only extend existing project repositories. Settings-only builds declare the CDN in settings.gradle.
 rootProject.allprojects {
-  repositories {
-    maven {
+  if (!repositories.isEmpty()) {
+    repositories.maven {
       url "https://cdn.offerzy.io/maven"
       content { includeGroup "io.offerzy" }
     }
@@ -44,5 +42,5 @@ android {
 dependencies {
   implementation "com.facebook.react:react-android"
   // The Offerzy Android SDK this package wraps.
-  implementation "io.offerzy:offerwall:0.1.2"
+  implementation "io.offerzy:offerwall:0.1.3"
 }

@@ -16,10 +16,10 @@ export type ShowOptions = {
 export type OfferzyLogLevel = 'none' | 'error' | 'info' | 'debug';
 
 /** This package's version. */
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
 
-const OLD_ARCHITECTURE =
-  "Offerzy needs React Native's new architecture (on by default since 0.76, the only one since 0.82). This app runs the old one, so the offerwall can't open.";
+const MISSING_MODULE =
+  "Offerzy's native module is missing. Rebuild and relaunch the app after installing the package. On iOS run pod install first. For Expo use a development build. Check that React Native's new architecture is enabled.";
 
 /** Only the options that hold something: the native SDKs skip empty ones too. */
 function clean(options: ShowOptions) {
@@ -32,10 +32,7 @@ function clean(options: ShowOptions) {
   return out;
 }
 
-/**
- * The API over the native module, or over nothing: an app on the old architecture has no
- * TurboModules, and must still start. There, nothing opens and `show` says why.
- */
+/** Keep the app usable when the native module is missing from this build. */
 export function createOfferzy(native: Spec | null) {
   const events = createEvents();
   // From the start, so nothing the wall says is missed. Listeners come and go on the JS side.
@@ -43,7 +40,7 @@ export function createOfferzy(native: Spec | null) {
 
   let warned = false;
   const missing = () => {
-    if (!warned) console.error(`[Offerzy] ${OLD_ARCHITECTURE}`);
+    if (!warned) console.error(`[Offerzy] ${MISSING_MODULE}`);
     warned = true;
   };
 
@@ -51,7 +48,7 @@ export function createOfferzy(native: Spec | null) {
     /** This package's version. */
     version: VERSION,
 
-    /** The native SDK's version underneath; empty without the new architecture. */
+    /** The native SDK's version underneath; empty when the native module is missing. */
     get nativeVersion(): string {
       return native ? native.nativeVersion() : '';
     },
@@ -75,7 +72,7 @@ export function createOfferzy(native: Spec | null) {
       events.dispatch({
         type: 'error',
         code: 'INTERNAL',
-        message: OLD_ARCHITECTURE,
+        message: MISSING_MODULE,
         retryable: false,
       });
       return Promise.resolve(false);
