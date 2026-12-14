@@ -94,10 +94,14 @@ export default function App() {
       <Text style={styles.muted}>User: {USER_ID}</Text>
       <Button
         title="Show offerwall"
-        onPress={() => {
-          Offerzy.configure({ placementKey: key });
-          Offerzy.show({ offerId: offerId || undefined, sub1: 'example' });
-        }}
+        onPress={() =>
+          Offerzy.open({
+            placementKey: key,
+            userId: USER_ID,
+            offerId: offerId || undefined,
+            sub1: 'example',
+          })
+        }
       />
       <Button title="Sign out" onPress={() => Offerzy.setUser(null)} />
       <Button title="Sign in" onPress={() => Offerzy.setUser(USER_ID)} />

@@ -37,21 +37,17 @@ maven {
 
 ## Use
 
-Create an Offerwall placement per platform. Copy each **Integrations → Public key**
-and keep private and API keys on your server. The placement must be **Live** to
+Create an Offerwall placement: one works on Android, iOS and the web. Copy its
+**Integrations → Public key** and keep private and API keys on your server. The placement must be **Live** to
 load offers. If you get `INVALID_KEY`, check its status first. During review,
 test delivery to a test account under **Postback → Send a test postback**.
 
-Call `Offerzy.setUser(null)` when the user signs out.
+One call opens the wall for the signed-in user:
 
 ```tsx
 import { useEffect } from 'react';
-import { Button, Platform } from 'react-native';
+import { Button } from 'react-native';
 import { Offerzy } from '@offerzy/react-native';
-
-Offerzy.configure({
-  placementKey: Platform.OS === 'ios' ? 'YOUR_IOS_PUBLIC_KEY' : 'YOUR_ANDROID_PUBLIC_KEY',
-});
 
 // Render on the signed-in screen. Pass your server's user ID.
 export function RewardsButton({ userId }: { userId: string }) {
@@ -62,11 +58,18 @@ export function RewardsButton({ userId }: { userId: string }) {
     return () => errors.remove();
   }, []);
 
-  useEffect(() => { Offerzy.setUser(userId); }, [userId]);
-
-  return <Button title="Earn rewards" onPress={() => Offerzy.show()} />;
+  return (
+    <Button
+      title="Earn rewards"
+      onPress={() => Offerzy.open({ placementKey: 'YOUR_PUBLIC_KEY', userId })}
+    />
+  );
 }
 ```
+
+Call `Offerzy.setUser(null)` when the user signs out: it closes a wall that's
+still open. `configure`, `setUser` and `show` are there too, for setting the key
+and the user at different times.
 
 To handle rewards and close events, expand the listener setup above.
 
@@ -88,6 +91,7 @@ the wall is open.
 
 | Call | What it does |
 |---|---|
+| `open({ placementKey, userId, ...options })` | Opens the wall for that user in one call: `configure`, `setUser`, then `show`. Resolves like `show`. |
 | `configure({ placementKey })` | Sets your placement. Never uses the network. |
 | `setUser(userId \| null)` | Your id for the user, up to 100 characters; `null` signs out and closes the wall. |
 | `show(options?)` | Opens the wall. Resolves `false` when nothing opened; an `error` event says why. Options: `offerId`, `sub1` to `sub5`. |

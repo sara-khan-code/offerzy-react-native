@@ -16,7 +16,7 @@ export type ShowOptions = {
 export type OfferzyLogLevel = 'none' | 'error' | 'info' | 'debug';
 
 /** This package's version. */
-export const VERSION = '0.1.2';
+export const VERSION = '0.2.0';
 
 const MISSING_MODULE =
   "Offerzy's native module is missing. Rebuild and relaunch the app after installing the package. On iOS run pod install first. For Expo use a development build. Check that React Native's new architecture is enabled.";
@@ -57,6 +57,18 @@ export function createOfferzy(native: Spec | null) {
     warned = true;
   };
 
+  const show = (options: ShowOptions): Promise<boolean> => {
+    if (native) return native.show(clean(options));
+    missing();
+    events.dispatch({
+      type: 'error',
+      code: 'INTERNAL',
+      message: MISSING_MODULE,
+      retryable: false,
+    });
+    return Promise.resolve(false);
+  };
+
   return {
     /** This package's version. */
     version: VERSION,
@@ -64,6 +76,25 @@ export function createOfferzy(native: Spec | null) {
     /** The native SDK's version underneath; empty when the native module is missing. */
     get nativeVersion(): string {
       return native ? native.nativeVersion() : '';
+    },
+
+    /**
+     * Opens the wall for `userId`, full screen, in one call: `configure`, `setUser`, then `show`. The same
+     * key works on Android, iOS and the web. Resolves `false` when nothing opened; an `error` event says why.
+     */
+    open({
+      placementKey,
+      userId,
+      ...options
+    }: {
+      placementKey: string;
+      userId: string;
+    } & ShowOptions): Promise<boolean> {
+      if (native) {
+        native.configure(placementKey);
+        native.setUser(userId);
+      }
+      return show(options);
     },
 
     /** Sets the placement. Quick, never uses the network, and fine to call again. */
@@ -80,15 +111,7 @@ export function createOfferzy(native: Spec | null) {
 
     /** Opens the wall, full screen. Resolves `false` when nothing opened; an `error` event says why. */
     show(options: ShowOptions = {}): Promise<boolean> {
-      if (native) return native.show(clean(options));
-      missing();
-      events.dispatch({
-        type: 'error',
-        code: 'INTERNAL',
-        message: MISSING_MODULE,
-        retryable: false,
-      });
-      return Promise.resolve(false);
+      return show(options);
     },
 
     /** Closes the wall if it's open. */

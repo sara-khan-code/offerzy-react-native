@@ -98,3 +98,28 @@ test("the old bridge's copy of the module (no onEvent) counts as missing, and th
     console.error = quiet;
   }
 });
+
+test('open sets the key and the user, then shows, in one call (also unbound)', async () => {
+  const { native, calls } = fakeNative();
+  const { open } = createOfferzy(native);
+  assert.equal(await open({ placementKey: 'ofzy_live_1', userId: 'user-1', offerId: '', sub1: 'home' }), true);
+  assert.deepEqual(calls, [
+    ['configure', 'ofzy_live_1'],
+    ['setUser', 'user-1'],
+    ['show', { sub1: 'home' }],
+  ]);
+});
+
+test('open without the native module resolves false and says why', async () => {
+  const quiet = console.error;
+  console.error = () => {};
+  try {
+    const offerzy = createOfferzy(null);
+    const errors = [];
+    offerzy.addListener('error', (error) => errors.push(error.code));
+    assert.equal(await offerzy.open({ placementKey: 'ofzy_live_1', userId: 'user-1' }), false);
+    assert.deepEqual(errors, ['INTERNAL']);
+  } finally {
+    console.error = quiet;
+  }
+});
