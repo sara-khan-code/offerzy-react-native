@@ -115,7 +115,7 @@ event, not from a `setTimeout`.
 | Platform | Native SDK |
 |---|---|
 | Android | `io.offerzy:offerwall:0.2.0`, from `https://cdn.offerzy.io/maven` |
-| iOS | Offerzy iOS SDK 0.2.0 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this pod, with its privacy manifest |
+| iOS | Offerzy iOS SDK 0.2.1 ([github.com/sara-khan-code/offerzy-ios](https://github.com/sara-khan-code/offerzy-ios)), its sources compiled into this pod, with its privacy manifest |
 
 Don't add the native iOS SDK to the same app as well: this package already
 contains it.
@@ -126,7 +126,7 @@ contains it.
 yarn                     # install
 yarn typecheck && yarn lint && yarn test
 yarn example ios         # or: yarn example android
-scripts/vendor-ios-sdk.sh 0.2.0   # take a newer iOS SDK
+scripts/vendor-ios-sdk.sh 0.2.1   # take a newer iOS SDK
 ```
 
 The example app runs a self-test when a helper on this computer (port 8765)

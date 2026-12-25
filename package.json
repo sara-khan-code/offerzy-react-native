@@ -1,6 +1,6 @@
 {
   "name": "@offerzy/react-native",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Offerzy offerwall for React Native apps: opens the hosted offerwall with Offerzy's Android and iOS SDKs",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",

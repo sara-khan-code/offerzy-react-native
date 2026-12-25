@@ -16,7 +16,7 @@ export type ShowOptions = {
 export type OfferzyLogLevel = 'none' | 'error' | 'info' | 'debug';
 
 /** This package's version. */
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 
 const MISSING_MODULE =
   "Offerzy's native module is missing. Rebuild and relaunch the app after installing the package. On iOS run pod install first. For Expo use a development build. Check that React Native's new architecture is enabled.";
